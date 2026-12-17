@@ -142,6 +142,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .rank .tm{color:var(--mut);font-size:13px}
 .saved{font-size:14px;margin:8px 0 12px}
 .saved.err{color:#ff8a80}
+.mlist{display:grid;gap:8px;margin-top:8px}
+.mrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--sf2);border-radius:10px;padding:10px 12px}
+.mrow img,.mrow .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#333;display:grid;place-items:center;font-weight:700}
+.mrow .who{font-weight:700;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.mrow .who small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.mrow .ops{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mrow .ops button{border:0;border-radius:8px;padding:8px 12px;min-height:38px;font-weight:700;font-size:13px;color:#fff;background:#2e7d32}
+.mrow .ops button.no{background:#3a3a3a}
+.mrow .ops button.adm{background:#21456b}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:#11202e;color:#8cc4f5;border:1px solid #21456b;margin-left:6px;vertical-align:middle}
+.hbtn{background:none;border:1px solid #21456b;color:#8cc4f5;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
+@media(max-width:560px){.mrow{grid-template-columns:34px minmax(0,1fr)}.mrow .ops{grid-column:1/-1;justify-content:flex-start}}
 @media(max-width:480px){.oauth{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.hero,.game,.res{grid-template-columns:minmax(0,1fr)}.felt{margin:24px 14px 40px}}
 @media(max-width:480px){.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.facts b{font-size:24px}.seat .s,.seat .p{font-size:12px}.round{grid-template-columns:minmax(0,1fr)}}
@@ -153,7 +165,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 <header>
   <div class="logo" aria-label="Clube da Luta"><b>CLUBE DA LUTA</b><i><span>♠</span><span class="r">♥</span><span class="r">♦</span><span>♣</span></i></div>
   <div class="hdr-r">
-    <div class="user hide" id="user"><span id="uAv"></span><span class="nm" id="uNm"></span><button id="bOut">Sair</button></div>
+    <div class="user hide" id="user"><span id="uAv"></span><span class="nm" id="uNm"></span><button class="hbtn hide" id="bAdm">Painel do admin</button><button id="bOut">Sair</button></div>
     <span class="pill">EARLY GAME</span>
   </div>
 </header>
@@ -170,14 +182,19 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
       </div>
       <div class="card login" id="loginBox">
         <h3>Entre no <em>ringue</em></h3>
-        <p>Faça login para jogar o torneio valendo ranking. O treino livre não precisa de conta.</p>
+        <p>Entre com Google ou Discord para pedir acesso. O admin do clube libera a sua entrada.</p>
         <div class="oauth">
           <button id="bGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
           <button id="bDiscord" class="dc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Entrar com Discord</button>
         </div>
         <div class="lmsg" id="lMsg" role="status"></div>
       </div>
-      <div class="cta">
+      <div class="card login hide" id="gate">
+        <h3 id="gaT">Aguardando <em>aprovação</em></h3>
+        <p id="gaP">Seu pedido chegou para o admin do Clube da Luta. Assim que ele aprovar, o torneio e o treino livre ficam liberados aqui.</p>
+        <button class="btn ghost" id="bRe" type="button">Verificar de novo</button>
+      </div>
+      <div class="cta hide" id="cta">
         <button class="btn" id="bStart">Entrar no torneio</button>
         <button class="btn ghost" id="bFree">Treino livre</button>
       </div>
@@ -213,6 +230,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     </div>
   </div>
   <div class="cta" style="margin-top:6px"><button class="btn ghost" id="bQuit">Sair</button></div>
+</section>
+
+<section id="admin" class="hide">
+  <div class="top"><div><span class="tag pos">Admin</span><h2>Membros do clube</h2></div><div class="cta"><button class="btn ghost" id="bAdmRe">Atualizar</button><button class="btn ghost" id="bAdmBack">Voltar</button></div></div>
+  <p class="saved" id="aMsg" role="status"></p>
+  <div class="card sec"><h3>Pedindo acesso</h3><div class="mlist" id="aPend"></div></div>
+  <div class="card sec"><h3>Aprovados</h3><div class="mlist" id="aOk"></div></div>
+  <div class="card sec"><h3>Recusados</h3><div class="mlist" id="aNo"></div></div>
 </section>
 
 <section id="ranking" class="hide">
@@ -262,7 +287,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     </ul>
   </div>
 </section>
-<p class="foot">Protótipo do Clube da Luta. Ranges e números tirados da aula "Enfrentando JAM 2bb - EG e PÓS-ITM" (HRC). O resultado do torneio fica salvo na sua conta. O treino livre não é salvo.</p>
+<p class="foot">Protótipo do Clube da Luta. Ranges e números tirados da aula "Enfrentando JAM 2bb - EG e PÓS-ITM" (HRC). O acesso é liberado pelo admin do clube. O resultado do torneio fica salvo na sua conta; o treino livre não é salvo.</p>
 </div>
 
 <script>
@@ -312,13 +337,14 @@ function borda(ph,sp){ // mãos que não são óbvias: mistas ou com vizinho de 
 function suitsFor(h){const s1=SUITS[Math.floor(Math.random()*4)];if(h.length==2||h[2]=="o"){let s2;do{s2=SUITS[Math.floor(Math.random()*4)]}while(s2==s1);return s1+s2}return s1+s1}
 function freeHand(){const ph=Math.random()<.5?"eg":"pos",sp=["co","sb","bb"][Math.floor(Math.random()*3)],b=borda(ph,sp),h=b[Math.floor(Math.random()*b.length)];return[ph,sp,h,suitsFor(h)]}
 
-function show(id){for(const s of["intro","play","result","ranking"])$(s).classList.toggle("hide",s!=id);window.scrollTo(0,0)}
+function show(id){for(const s of["intro","play","result","ranking","admin"])$(s).classList.toggle("hide",s!=id);window.scrollTo(0,0)}
 function save(){}
 // ---------- login (Supabase Auth: Google e Discord) ----------
 const CFG=window.CDL_CONFIG||{};
 const SB=(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey&&!/COLE_AQUI/.test(CFG.supabaseKey))
   ?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}}):null;
-let ME=null,MYRES=null;
+let ME=null,MYRES=null,ACC=null;
+const CLUBE=CFG.clube||"clube-da-luta";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const avatar=(url,name)=>url&&/^https:\/\//.test(url)?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((name||"?")[0].toUpperCase())}</span>`;
 const fmtT=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+"min "+(s%60)+"s"};
@@ -329,19 +355,60 @@ async function login(provider){
   const {error}=await SB.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
   if(error){$("bGoogle").disabled=$("bDiscord").disabled=false;lmsg("Não deu para entrar: "+error.message,true)}
 }
-async function logout(){if(SB)await SB.auth.signOut();ME=null;MYRES=null;paintUser();show("intro")}
+async function logout(){if(SB)await SB.auth.signOut();ME=null;MYRES=null;ACC=null;paintUser();show("intro")}
 function paintUser(){
   const on=!!ME;
   $("user").classList.toggle("hide",!on);$("loginBox").classList.toggle("hide",on);
   if(on){$("uAv").innerHTML=avatar(ME.avatar_url,ME.apelido);$("uNm").innerHTML=esc(ME.apelido)+"<small>"+(ME.provedor=="discord"?"Discord":"Google")+"</small>"}
+  const ok=on&&ACC&&ACC.status=="aprovado";
+  $("cta").classList.toggle("hide",!ok);
+  $("gate").classList.toggle("hide",!on||ok);
+  $("bAdm").classList.toggle("hide",!(ok&&ACC.papel=="admin"));
+  if(on&&!ok){const no=ACC&&ACC.status=="recusado";
+    $("gaT").innerHTML=no?"Acesso <em>recusado</em>":"Aguardando <em>aprovação</em>";
+    $("gaP").textContent=!ACC?"Não deu para enviar o seu pedido de acesso. Tente de novo.":no?"O admin do clube não liberou este login. Se achar que é engano, fale com ele.":"Seu pedido chegou para o admin do Clube da Luta. Assim que ele aprovar, o torneio e o treino livre ficam liberados aqui."}
   $("bStart").textContent=on?(MYRES?"Ver meu resultado":"Entrar no torneio"):"Entrar no torneio";
+}
+async function loadAccess(){
+  const a=await SB.rpc("tw_entrar",{p_clube:CLUBE});
+  ACC=a.error?null:a.data;
+  if(a.error)lmsg("Não deu para pedir acesso: "+a.error.message,true);
+  MYRES=null;
+  if(ACC&&ACC.status=="aprovado"){const r=await SB.rpc("cdl_meu_resultado");MYRES=r.data&&r.data.id?r.data:null}
+  paintUser();
 }
 async function afterLogin(){
   if(location.search.includes("code=")||location.hash.includes("access_token"))history.replaceState(null,"",location.pathname);
   const {data:p,error}=await SB.rpc("cdl_entrar");
   if(error){lmsg("Entrou, mas não deu para carregar o perfil: "+error.message,true);return}
-  ME=p;const r=await SB.rpc("cdl_meu_resultado");MYRES=r.data&&r.data.id?r.data:null;paintUser();
+  ME=p;await loadAccess();
 }
+// ---------- painel do admin ----------
+async function loadAdmin(){
+  show("admin");const msg=$("aMsg");msg.textContent="Carregando...";msg.className="saved mut";
+  const {data,error}=await SB.rpc("tw_membros",{p_clube:CLUBE});
+  if(error){msg.textContent="Não deu para carregar: "+error.message;msg.className="saved err";return}
+  msg.textContent="";
+  const row=m=>{const ops=m.eu?'<span class="mut">você</span>':
+      m.status=="pendente"?`<button data-u="${m.user_id}" data-s="aprovado">Aprovar</button><button class="no" data-u="${m.user_id}" data-s="recusado">Recusar</button>`:
+      m.status=="aprovado"?(m.papel=="admin"?`<button class="no" data-u="${m.user_id}" data-s="aprovado" data-p="jogador">Tirar admin</button>`:`<button class="adm" data-u="${m.user_id}" data-s="aprovado" data-p="admin">Tornar admin</button>`)+`<button class="no" data-u="${m.user_id}" data-s="recusado">Tirar acesso</button>`:
+      `<button data-u="${m.user_id}" data-s="aprovado">Aprovar</button>`;
+    return `<div class="mrow">${avatar(m.avatar_url,m.apelido)}<span class="who">${esc(m.apelido||"Sem nome")}${m.papel=="admin"&&m.status=="aprovado"?'<span class="badge">ADMIN</span>':""}<small>${esc(m.email||"")}${m.email?" · ":""}${m.provedor=="discord"?"Discord":"Google"}</small></span><span class="ops">${ops}</span></div>`};
+  const by=s=>data.filter(m=>m.status==s);
+  const fill=(id,list,empty)=>{$(id).innerHTML=list.length?list.map(row).join(""):`<span class="mut">${empty}</span>`};
+  fill("aPend",by("pendente"),"Ninguém esperando.");fill("aOk",by("aprovado"),"Ninguém aprovado ainda.");fill("aNo",by("recusado"),"Ninguém recusado.");
+}
+async function decide(b){
+  const msg=$("aMsg");b.disabled=true;
+  const {error}=await SB.rpc("tw_decidir",{p_clube:CLUBE,p_user:b.dataset.u,p_status:b.dataset.s,p_papel:b.dataset.p||null});
+  if(error){msg.textContent="Não deu: "+error.message;msg.className="saved err";b.disabled=false;return}
+  await loadAdmin();msg.textContent="Feito.";msg.className="saved";
+}
+for(const id of["aPend","aOk","aNo"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-u]");if(b)decide(b)});
+$("bAdm").onclick=loadAdmin;
+$("bAdmRe").onclick=loadAdmin;
+$("bAdmBack").onclick=()=>show("intro");
+$("bRe").onclick=async()=>{$("bRe").disabled=true;await loadAccess();$("bRe").disabled=false};
 async function rankInto(el){
   if(!SB||!ME){el.innerHTML='<span class="mut">Faça login para ver o ranking.</span>';return}
   const {data,error}=await SB.rpc("cdl_ranking",{p_limite:20});
@@ -364,7 +431,7 @@ $("bOut").onclick=logout;
 $("bFree3").onclick=()=>{start("free");snap()};
 $("bBack").onclick=()=>show("intro");
 if(SB){
-  SB.auth.onAuthStateChange((ev,session)=>{if(session&&!ME)setTimeout(afterLogin,0);if(!session&&ME){ME=null;MYRES=null;paintUser()}});
+  SB.auth.onAuthStateChange((ev,session)=>{if(session&&!ME)setTimeout(afterLogin,0);if(!session&&ME){ME=null;MYRES=null;ACC=null;paintUser()}});
 }else lmsg("Login desligado: falta a chave do Supabase em config.js.",true);
 // ---------------------------------------------------------------
 
@@ -461,8 +528,8 @@ function snap(){try{window.claude?.hot?.snapshot(()=>({S}))}catch(e){}}
 function boot(d){
   if(d&&d.S){S=d.S; if(S.mode=="tourn"&&S.i>=PLAN.length) result(); else {show("play");render()}}
 }
-$("bStart").onclick=()=>{if(!ME){lmsg("Entre com Google ou Discord para jogar valendo ranking.",true);$("loginBox").scrollIntoView({behavior:"smooth",block:"center"});return}if(MYRES){showMine();return}start("tourn");snap()};
-$("bFree").onclick=$("bFree2").onclick=()=>{start("free");snap()};
+$("bStart").onclick=()=>{if(!ME||!ACC||ACC.status!="aprovado"){lmsg("Entre com Google ou Discord e espere a aprovação do admin.",true);$("loginBox").scrollIntoView({behavior:"smooth",block:"center"});return}if(MYRES){showMine();return}start("tourn");snap()};
+$("bFree").onclick=$("bFree2").onclick=()=>{if(!ACC||ACC.status!="aprovado")return;start("free");snap()};
 $("bAgain").onclick=()=>{if(MYRES){showMine();return}start("tourn");snap()};
 $("bNext").onclick=next;
 $("bQuit").onclick=()=>{S=null;show("intro");snap()};
