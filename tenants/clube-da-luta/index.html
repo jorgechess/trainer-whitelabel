@@ -85,6 +85,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .acts .btn.fold{background:#2a2a2a}
 .acts .btn.go{background:var(--red)}
 .acts .btn.call{background:var(--grn)}
+/* marcação de certo/errado (igual ao Baga Trainer) */
+.acts .btn{position:relative}
+.acts .btn.dim{opacity:.4}
+.acts .btn.right{box-shadow:0 0 0 2px #4ade80}
+.acts .btn.wrong{box-shadow:0 0 0 2px #ef4444}
+.gb{position:absolute;top:-10px;right:-10px;z-index:2;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.gb.best{background:#34d399;color:#022c22;box-shadow:0 0 0 2px rgba(2,44,34,.7),0 0 0 5px rgba(52,211,153,.25),0 2px 6px rgba(0,0,0,.5)}
+.gb.correct{background:#18181b;color:#6ee7b7;box-shadow:0 0 0 2px rgba(110,231,183,.8),0 2px 6px rgba(0,0,0,.5)}
+.gb.pop{animation:gpop 320ms cubic-bezier(.34,1.56,.64,1) both}
+@keyframes gpop{0%{opacity:0;transform:scale(.4) rotate(-20deg)}60%{opacity:1;transform:scale(1.2) rotate(4deg)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.gb.pop{animation:none}}
+.side.fb-ok{border-color:#22c55e;box-shadow:0 0 0 2px #22c55e}
+.side.fb-meh{border-color:#facc15;box-shadow:0 0 0 2px #facc15}
+.side.fb-bad{border-color:#ef4444;box-shadow:0 0 0 2px #ef4444}
+.verdict svg{vertical-align:-3px;margin-right:6px}
 .fb{margin-top:14px;border-top:1px solid var(--ln);padding-top:14px;display:none}
 .fb.on{display:block}
 .verdict{font-family:Anton,Impact,sans-serif;font-size:30px;text-transform:uppercase}
@@ -394,7 +409,7 @@ function borda(ph,sp){ // mãos que não são óbvias: mistas ou com vizinho de 
 function suitsFor(h){const s1=SUITS[Math.floor(Math.random()*4)];if(h.length==2||h[2]=="o"){let s2;do{s2=SUITS[Math.floor(Math.random()*4)]}while(s2==s1);return s1+s2}return s1+s1}
 function freeHand(){const ph=Math.random()<.5?"eg":"pos",sp=["co","sb","bb"][Math.floor(Math.random()*3)],b=borda(ph,sp),h=b[Math.floor(Math.random()*b.length)];return[ph,sp,h,suitsFor(h)]}
 
-function show(id){for(const s of["home","intro","play","result","ranking","admin"])$(s).classList.toggle("hide",s!=id);window.scrollTo(0,0)}
+function show(id){for(const s of["home","intro","play","result","ranking","admin"])$(s).classList.toggle("hide",s!=id);$("bOut").classList.toggle("hide",id=="play");window.scrollTo(0,0)}
 function save(){}
 // ---------- login (Supabase Auth: Google e Discord) ----------
 const CFG=window.CDL_CONFIG||{};
@@ -550,6 +565,8 @@ function render(){
   const cls=sp=="bb"?"call":"go";
   $("gActs").innerHTML=`<button class="btn fold" data-a="0">${cfg.acts[0]}</button><button class="btn ${cls}" data-a="1">${cfg.acts[1]}</button>`;
   $("gActs").querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.a));
+  $("gActs").closest(".side").classList.remove("fb-ok","fb-meh","fb-bad");
+  $("bQuit").textContent=S.mode=="free"?"Sair do treino":"Sair do torneio";
   drawTable(ph,sp,hand,su);
   if(S.answered!==null) feedback(S.answered,true); else $("gFb").classList.remove("on");
 }
@@ -584,9 +601,16 @@ function answer(a){
 }
 function feedback(a){
   const [ph,sp,hand]=curHand(),g=grade(ph,sp,hand,a),cfg=SPOT[sp];
-  $("gActs").querySelectorAll("button").forEach(b=>{b.disabled=true;b.style.opacity=+b.dataset.a==a?1:.35});
-  const ver={ok:"Certo · +10",meh:"Aceitável · +5",bad:"Errado · 0"}[g.k];
-  $("fVer").textContent=S.mode=="free"?ver.split(" · ")[0]:ver;
+  const side=$("gActs").closest(".side");side.classList.remove("fb-ok","fb-meh","fb-bad");side.classList.add("fb-"+g.k);
+  $("gActs").querySelectorAll("button").forEach(b=>{
+    const x=+b.dataset.a,fx=x?g.f:100-g.f,right=fx>=25,mine=x==a,gr=fx>=50?"best":fx>=25?"correct":null;
+    b.disabled=true;b.style.opacity="";
+    b.classList.toggle("right",right);b.classList.toggle("wrong",mine&&!right);b.classList.toggle("dim",!mine&&!right);
+    const old=b.querySelector(".gb");if(old)old.remove();
+    if(gr)b.insertAdjacentHTML("beforeend",`<span class="gb ${gr}${mine?" pop":""}" role="img" title="${GT[gr]}" aria-label="${GT[gr]}">${gicon(gr,gr=="best"?15:13)}</span>`);
+  });
+  const ver={ok:"Melhor jogada · +10",meh:"Correta · +5",bad:"Errado · 0"}[g.k];
+  $("fVer").innerHTML=(g.k=="bad"?"":gicon(g.k=="ok"?"best":"correct",22))+esc(S.mode=="free"?ver.split(" · ")[0]:ver);
   $("fVer").className="verdict v-"+g.k;
   const ag=cfg.acts[1].replace(/ [\d,]+bb$/,""),f=g.f,cc=sp=="bb"?" c":"";
   $("fFreq").innerHTML=(f>0?`<span class="a${cc}" style="width:${Math.max(f,f<12?12:f)}%">${f>=12?ag+" "+f+"%":f+"%"}</span>`:"")+(f<100?`<span class="f" style="width:${Math.max(100-f,(100-f)<12?12:100-f)}%">${100-f>=12?"Fold "+(100-f)+"%":(100-f)+"%"}</span>`:"");
@@ -603,6 +627,8 @@ function feedback(a){
   $("bNext").textContent=S.mode=="free"?"Próxima mão":(S.i==PLAN.length-1?"Ver resultado":"Próxima mão");
   $("bNext").focus({preventScroll:true});
 }
+const GT={best:"Melhor jogada: a ação que a aula mais usa nesta mão",correct:"Correta: a aula também usa esta ação, mas não é a que ela mais usa"};
+function gicon(gr,sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${gr=="best"?'<path d="M1.5 13.5l4.5 4.5L16.5 7.5"/><path d="M9.5 16.5l1.5 1.5L22.5 6.5"/>':'<path d="M4.5 12.5l5 5L19.5 7.5"/>'}</svg>`}
 function next(){
   if(S.mode=="free"){S.cur=freeHand();S.answered=null;render();snap();return}
   S.i++;S.answered=null;
