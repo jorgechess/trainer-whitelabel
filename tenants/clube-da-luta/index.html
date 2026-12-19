@@ -177,6 +177,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .hh em{font-style:normal;color:var(--red)}
 .hp{margin:0;font-size:16px;color:#d7d7d7}
 .hsm{margin:0;font-size:13px;color:#a9a7a8}
+.hload{min-height:50vh;align-items:center;justify-content:center}
+.dots{display:flex;gap:8px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--red);opacity:.3;animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.7}}
 .loginx .oauth{grid-template-columns:minmax(0,1fr)}
 .gbtn{min-height:44px;display:flex;justify-content:center}
 .gate{max-width:560px;margin:24px auto;padding:22px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -215,7 +220,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 </header>
 
 <section id="home">
-  <div class="home" id="hOut">
+  <div class="home hload" id="hLoad" role="status" aria-label="Carregando"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="home hide" id="hOut">
     <span class="kick">TRAINER DO CLUBE</span>
     <h1 class="hh">Treine as mãos <em>das aulas</em></h1>
     <p class="hp">Torneio da semana com ranking do clube, e treino livre com mãos sorteadas.</p>
@@ -415,7 +421,7 @@ function save(){}
 const CFG=window.CDL_CONFIG||{};
 const SB=(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey&&!/COLE_AQUI/.test(CFG.supabaseKey))
   ?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}}):null;
-let ME=null,MYRES=null,ACC=null;
+let ME=null,MYRES=null,ACC=null,BOOT=false;
 const CLUBE=CFG.clube||"clube-da-luta";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const avatar=(url,name)=>url&&/^https:\/\//.test(url)?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((name||"?")[0].toUpperCase())}</span>`;
@@ -434,7 +440,8 @@ function paintUser(){
   if(on){$("uAv").innerHTML=avatar(ME.avatar_url,ME.apelido);$("uNm").innerHTML=esc(ME.apelido)+"<small>"+(ME.provedor=="discord"?"Discord":"Google")+"</small>"}
   const ok=on&&ACC&&ACC.status=="aprovado";
   const adm=ok&&ACC.papel=="admin";
-  $("hOut").classList.toggle("hide",on);
+  $("hOut").classList.toggle("hide",on||!BOOT);
+  $("hLoad").classList.toggle("hide",BOOT);
   $("gate").classList.toggle("hide",!on||ok);
   $("hIn").classList.toggle("hide",!ok);
   $("uBadge").classList.toggle("hide",!adm);
@@ -453,7 +460,7 @@ async function loadAccess(){
   if(a.error)lmsg("Não deu para pedir acesso: "+a.error.message,true);
   MYRES=null;
   if(ACC&&ACC.status=="aprovado"){const r=await SB.rpc("cdl_meu_resultado");MYRES=r.data&&r.data.id?r.data:null}
-  paintUser();loadPend();
+  BOOT=true;paintUser();loadPend();
 }
 async function loadPend(){
   const el=$("hPend");el.classList.add("hide");
@@ -466,7 +473,7 @@ async function loadPend(){
 async function afterLogin(){
   if(location.search.includes("code=")||location.hash.includes("access_token"))history.replaceState(null,"",location.pathname);
   const {data:p,error}=await SB.rpc("cdl_entrar");
-  if(error){lmsg("Entrou, mas não deu para carregar o perfil: "+error.message,true);return}
+  if(error){BOOT=true;paintUser();lmsg("Entrou, mas não deu para carregar o perfil: "+error.message,true);return}
   ME=p;await loadAccess();
 }
 // ---------- painel do admin ----------
@@ -532,7 +539,8 @@ async function onGoogle(resp){
   const {error}=await SB.auth.signInWithIdToken({provider:"google",token:resp.credential,nonce:GNONCE});
   if(error){lmsg("Não deu para entrar com o Google: "+error.message,true);initGoogle()}else lmsg("")
 }
-(function waitGoogle(n){if(window.google&&google.accounts&&google.accounts.id)initGoogle();else if(n<80)setTimeout(()=>waitGoogle(n+1),100)})(0);
+// Só monta o botão do Google quando já se sabe que ninguém está logado (evita piscar no refresh)
+function waitGoogle(n){if(ME)return;if(window.google&&google.accounts&&google.accounts.id)initGoogle();else if(n<80)setTimeout(()=>waitGoogle(n+1),100)}
 $("bDiscord").onclick=()=>login("discord");
 $("bOut").onclick=logout;
 $("bFree3").onclick=()=>{start("free");snap()};
@@ -541,8 +549,12 @@ $("bHome").onclick=()=>show("home");
 $("bRank").onclick=()=>{if(ACC&&ACC.status=="aprovado")showMine()};
 $("bTour").onclick=()=>{if(!ACC||ACC.status!="aprovado")return;if(MYRES){showMine();return}show("intro")};
 if(SB){
-  SB.auth.onAuthStateChange((ev,session)=>{if(session&&!ME)setTimeout(afterLogin,0);if(!session&&ME){ME=null;MYRES=null;ACC=null;paintUser()}});
-}else lmsg("Login desligado: falta a chave do Supabase em config.js.",true);
+  SB.auth.onAuthStateChange((ev,session)=>{
+    if(session&&!ME)setTimeout(afterLogin,0);
+    if(!session){ME=null;MYRES=null;ACC=null;BOOT=true;paintUser();waitGoogle(0)}
+  });
+  setTimeout(()=>{if(!BOOT){BOOT=true;paintUser();if(!ME)waitGoogle(0)}},8000);
+}else{BOOT=true;paintUser();lmsg("Login desligado: falta a chave do Supabase em config.js.",true)}
 // ---------------------------------------------------------------
 
 function start(mode){S={mode,i:0,pts:0,log:[],t0:Date.now(),answered:null,cur:mode=="free"?freeHand():null};show("play");render()}
