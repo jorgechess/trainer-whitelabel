@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Torneio Early Game · Clube da Luta</title>
+<title>Clube da Luta · Trainer</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
-<meta name="claude:search" content="Protótipo jogável de um torneio de treino de poker PKO com a identidade do Clube da Luta: fundo preto, vermelho e letras condensadas. O jogador decide 30 mãos de pré-flop contra um all-in de 2bb, no early game e no pós-ITM, vê a resposta da aula depois de cada mão com a grade de range e recebe a pontuação no fim. Também tem um modo de treino livre com mãos sorteadas.">
+<meta name="claude:search" content="Protótipo jogável de um estudo de spot de poker PKO com a identidade do Clube da Luta: fundo preto, vermelho e letras condensadas. O jogador decide 30 mãos de pré-flop contra um all-in de 2bb, no early game e no pós-ITM, vê a resposta da aula depois de cada mão com a grade de range e recebe a pontuação no fim. Também tem um modo de treino livre com mãos sorteadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 /* drills */
 .dwrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:8px 0 24px}
 .dtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.dtop h2{font-size:clamp(30px,7vw,42px);text-transform:uppercase}
+.dtop h2{font-size:clamp(30px,7vw,42px);text-transform:uppercase}.dtop h2 em{font-style:normal;color:var(--red)}
 .lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:5px}
 .lvl button{min-height:44px;border:0;border-radius:8px;background:transparent;color:#cfcfcf;font-weight:700;font-size:15px}
 .lvl button[aria-pressed="true"]{background:var(--red);color:#fff}
@@ -245,7 +245,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
   <div class="home hide" id="hOut">
     <span class="kick">TRAINER DO CLUBE</span>
     <h1 class="hh">Treine as mãos <em>das aulas</em></h1>
-    <p class="hp">Torneio da semana com ranking do clube, e treino livre com mãos sorteadas.</p>
+    <p class="hp">Estudo dos spots das aulas, com drills por fase e dificuldade, e um desafio que vale ranking no clube.</p>
     <div class="loginx" id="loginBox">
       <div class="oauth">
           <div id="gBtn" class="gbtn hide"></div>
@@ -259,7 +259,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
   <div class="card gate hide" id="gate">
     <span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
     <h3 id="gaT">Aguardando <em>aprovação</em></h3>
-    <p id="gaP">Seu pedido chegou para o admin do Clube da Luta. Assim que ele aprovar, o torneio, o ranking e o treino livre aparecem aqui.</p>
+    <p id="gaP">Seu pedido chegou para o admin do Clube da Luta. Assim que ele aprovar, os estudos e o ranking aparecem aqui.</p>
     <button class="btn ghost" id="bRe" type="button">Verificar de novo</button>
     <p class="hsm" id="gaWho"></p>
   </div>
@@ -267,15 +267,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     <div><span class="mut">Bem-vindo de volta</span><h1 class="hh">Fala, <em id="hName"></em></h1></div>
     <a href="#" class="card hadm hide" id="hAdm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#569AD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="t"><b>Painel do admin</b><span>Aprovar pedidos e gerenciar membros</span></span><span class="pend hide" id="hPend"></span></a>
     <section class="card htour">
-      <div class="row1"><span class="kick">TORNEIO DA SEMANA</span><span class="pill">EARLY GAME</span></div>
+      <div class="row1"><span class="kick">ESTUDO DO SPOT</span><span class="pill">EG + PÓS-ITM</span></div>
       <h2>Enfrentando o <em>all-in de 2bb</em></h2>
-      <p id="hTourP">30 mãos, sempre as mesmas para todos. Vale ranking, uma tentativa.</p>
-      <div class="chips"><span>30 mãos</span><span>300 pontos</span><span>EG + pós-ITM</span></div>
-      <button class="btn" id="bTour" type="button">Jogar o torneio</button>
+      <p>O CO curto vai all-in com bounty. Você decide no CO, no SB e no BB, no early game e no pós-ITM.</p>
+      <div class="chips"><span>Drills por fase</span><span>3 dificuldades</span><span>Desafio de 30 mãos</span></div>
+      <button class="btn" id="bStudy" type="button">Estudar o spot</button>
     </section>
     <div class="htiles">
-      <button class="card tile" id="bRank" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Ranking</b><span>Sua posição no torneio da semana.</span></button>
-      <button class="card tile" id="bFree" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="16" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v12"/></svg><b>Treino livre</b><span>Drills por seção, com mãos aleatórias.</span></button>
+      <button class="card tile" id="bRank" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Ranking</b><span>Sua posição no desafio de 30 mãos.</span></button>
+      <button class="card tile" id="bChal" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="16" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v12"/></svg><b>Desafio</b><span id="hChalP">30 mãos que valem ranking.</span></button>
     </div>
   </div>
 </section>
@@ -283,7 +283,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 <section id="intro" class="hide">
   <div class="hero">
     <div>
-      <h1>Torneio: enfrentando o <em>all-in de 2bb</em></h1>
+      <h1>Desafio: enfrentando o <em>all-in de 2bb</em></h1>
       <p>O CO curto vai all-in com bounty na mesa. Você decide no CO, no SB e no BB, como na aula. Primeiro no early game, depois a mesma mesa no pós-ITM, onde o range de caça ao bounty fecha.</p>
       <div class="facts">
         <div><b>30</b><span>mãos, sempre as mesmas para todos</span></div>
@@ -291,7 +291,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
         <div><b>2</b><span>rodadas: EG e virada pós-ITM</span></div>
       </div>
       <div class="cta">
-        <button class="btn" id="bStart">Começar o torneio</button>
+        <button class="btn" id="bStart">Começar o desafio</button>
         <button class="btn ghost" id="bHome">Voltar</button>
       </div>
       <p class="rules">Ação principal da aula: 10 pontos. Ação mista que a aula usa em 25% ou mais: 5 pontos. Fora disso: 0. Empate decide pelo menor tempo.</p>
@@ -338,29 +338,36 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 
 <section id="drills" class="hide">
   <div class="dwrap">
-    <div class="dtop"><div><span class="kick">DRILLS</span><h2>Treino livre</h2></div><button class="btn ghost" id="bDrBack" type="button">Voltar</button></div>
-    <div>
-      <div class="lvl" role="group" aria-label="Dificuldade"><button type="button" data-l="facil" aria-pressed="false">Fácil</button><button type="button" data-l="media" aria-pressed="true">Média</button><button type="button" data-l="dificil" aria-pressed="false">Difícil</button></div>
-      <p class="hsm" id="dLvlTxt" style="margin-top:8px"></p>
+    <div class="dtop"><div><span class="kick">ESTUDO DO SPOT</span><h2>Enfrentando o <em>all-in de 2bb</em></h2></div><button class="btn ghost" id="bDrBack" type="button">Voltar</button></div>
+    <p class="hp">Da aula "Enfrentando JAM 2bb - EG e PÓS-ITM" (HRC). O CO curto vai all-in com bounty; você decide no CO, no SB e no BB.</p>
+    <div class="dsec">
+      <h3>Drills</h3>
+      <div><span class="hsm">Fase</span><div class="lvl" role="group" aria-label="Fase" id="dPh" style="margin-top:6px"><button type="button" data-p="eg" aria-pressed="true">Early game</button><button type="button" data-p="pos" aria-pressed="false">Pós-ITM</button><button type="button" data-p="both" aria-pressed="false">As duas</button></div></div>
+      <div><span class="hsm">Dificuldade</span><div class="lvl" role="group" aria-label="Dificuldade" id="dLv" style="margin-top:6px"><button type="button" data-l="facil" aria-pressed="false">Fácil</button><button type="button" data-l="media" aria-pressed="true">Média</button><button type="button" data-l="dificil" aria-pressed="false">Difícil</button></div>
+      <p class="hsm" id="dLvlTxt" style="margin-top:8px"></p></div>
+      <div id="dList" class="dsec"></div>
+      <p class="hsm">Mãos aleatórias. Os drills não valem ranking.</p>
     </div>
-    <div id="dList"></div>
-    <p class="hsm">Mãos aleatórias da seção escolhida. O treino livre não vale ranking.</p>
+    <div class="dsec">
+      <h3>Desafio</h3>
+      <button class="card dcard main" id="bTour" type="button"><span class="t"><b>Desafio de 30 mãos</b><span id="hTourP">As mesmas 30 mãos para todos, no early game e no pós-ITM. Vale ranking, uma tentativa.</span></span><span class="go" id="bTourGo">Jogar</span></button>
+    </div>
   </div>
 </section>
 
 <section id="ranking" class="hide">
   <div class="card sec" style="margin-top:0">
     <div id="kMine">
-    <span class="mut">Você já lutou este torneio</span>
+    <span class="mut">Você já fez este desafio</span>
     <div class="big" id="kScore">0<small>/300</small></div>
     <p class="mut" id="kTime"></p>
     <p class="mut">É uma tentativa por jogador. O treino livre continua aberto.</p>
     </div>
-    <p class="mut hide" id="kNone">Você ainda não jogou o torneio da semana.</p>
-    <div class="cta"><button class="btn" id="bFree3">Treino livre</button><button class="btn ghost" id="bBack">Voltar</button></div>
+    <p class="mut hide" id="kNone">Você ainda não fez o desafio de 30 mãos.</p>
+    <div class="cta"><button class="btn" id="bFree3">Estudar o spot</button><button class="btn ghost" id="bBack">Voltar</button></div>
   </div>
   <div class="card sec">
-    <h3>Ranking do torneio</h3>
+    <h3>Ranking do desafio</h3>
     <div class="rank" id="kRank"></div>
   </div>
 </section>
@@ -372,7 +379,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
       <div class="big" id="rScore">0<small>/300</small></div>
       <p class="mut" id="rTime"></p>
       <p class="saved" id="rSaved" role="status"></p>
-      <div class="cta"><button class="btn" id="bAgain">Jogar de novo</button><button class="btn ghost" id="bFree2">Treino livre</button></div>
+      <div class="cta"><button class="btn" id="bAgain">Jogar de novo</button><button class="btn ghost" id="bFree2">Estudar o spot</button></div>
     </div>
     <div class="card sec" style="margin-top:0">
       <h3>Por spot</h3>
@@ -380,7 +387,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     </div>
   </div>
   <div class="card sec">
-    <h3>Ranking do torneio</h3>
+    <h3>Ranking do desafio</h3>
     <div class="rank" id="rRank"><span class="mut">Faça login para ver o ranking.</span></div>
   </div>
   <div class="card sec">
@@ -398,7 +405,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     </ul>
   </div>
 </section>
-<p class="foot">Protótipo do Clube da Luta. Ranges e números tirados da aula "Enfrentando JAM 2bb - EG e PÓS-ITM" (HRC). O acesso é liberado pelo admin do clube. O resultado do torneio fica salvo na sua conta; o treino livre não é salvo.</p>
+<p class="foot">Protótipo do Clube da Luta. Ranges e números tirados da aula "Enfrentando JAM 2bb - EG e PÓS-ITM" (HRC). O acesso é liberado pelo admin do clube. O resultado do desafio fica salvo na sua conta; os drills não são salvos.</p>
 </div>
 
 <script>
@@ -447,14 +454,14 @@ function borda(ph,sp){ // mãos que não são óbvias: mistas ou com vizinho de 
 }
 function suitsFor(h){const s1=SUITS[Math.floor(Math.random()*4)];if(h.length==2||h[2]=="o"){let s2;do{s2=SUITS[Math.floor(Math.random()*4)]}while(s2==s1);return s1+s2}return s1+s1}
 // ---------- drills: seções e dificuldade ----------
-// Para criar uma seção nova, é só acrescentar um item aqui (ph = fase do RG, spots = quais spots entram).
-const SECTIONS=[
-  {id:"eg",nome:"Early game",drills:[
-    {id:"eg-all",nome:"Todos os spots",desc:"CO, SB e BB misturados",ph:"eg",spots:["co","sb","bb"],main:true},
-    {id:"eg-co",nome:"CO: all-in de 2,4bb",desc:"Decidir o jam curto no CO",ph:"eg",spots:["co"]},
-    {id:"eg-sb",nome:"SB contra o all-in do CO",desc:"Isolar ou foldar com 12,4bb",ph:"eg",spots:["sb"]},
-    {id:"eg-bb",nome:"BB contra o reshove do SB",desc:"Pagar ou foldar com 13,7bb",ph:"eg",spots:["bb"]}]}
-];
+// O estudo do spot e os seus drills. Para um spot novo da aula, crie outro objeto assim (com o seu RG, SPOT e PLAN).
+const STUDY={nome:"Enfrentando o all-in de 2bb",drills:[
+    {id:"all",nome:"Todos os spots",desc:"CO, SB e BB misturados",spots:["co","sb","bb"],main:true},
+    {id:"co",nome:"CO: all-in de 2,4bb",desc:"Ir all-in curto ou foldar no CO",spots:["co"]},
+    {id:"sb",nome:"SB contra o all-in do CO",desc:"Isolar com 12,4bb ou foldar",spots:["sb"]},
+    {id:"bb",nome:"BB contra o reshove do SB",desc:"Pagar os dois all-ins ou foldar",spots:["bb"]}]};
+const PHASES={eg:"Early game",pos:"Pós-ITM",both:"EG + pós-ITM"};
+let PH=(()=>{try{const v=localStorage.getItem("cdl.ph");return PHASES[v]?v:"eg"}catch(e){return "eg"}})();
 const LEVELS={facil:{nome:"Fácil",txt:"Mãos longe da borda do range: a decisão é clara."},
   media:{nome:"Média",txt:"Mãos a 2 ou 3 casas da borda do range: dá para errar se não lembrar bem."},
   dificil:{nome:"Difícil",txt:"Mãos na borda do range e mãos mistas: as decisões mais apertadas."}};
@@ -472,15 +479,15 @@ function pool(ph,sp,lv){const key=ph+sp+lv;if(POOL[key])return POOL[key];const d
   let o=CELLS.filter((h,k)=>lv=="dificil"?d[k]<=1:lv=="media"?(d[k]==2||d[k]==3):d[k]>=4);
   if(!o.length)o=CELLS.filter((h,k)=>lv=="facil"?d[k]>=2:d[k]<=3);if(!o.length)o=CELLS.slice();
   return POOL[key]=o}
-function freeHand(){const c=S&&S.cfg||{ph:"eg",spots:["co","sb","bb"],lv:LVL},ph=c.ph,sp=c.spots[Math.floor(Math.random()*c.spots.length)],b=pool(ph,sp,c.lv),h=b[Math.floor(Math.random()*b.length)];return[ph,sp,h,suitsFor(h)]}
-function drillById(id){for(const sec of SECTIONS)for(const d of sec.drills)if(d.id==id)return Object.assign({sec:sec.nome},d)}
+function freeHand(){const c=S&&S.cfg||{ph:"eg",spots:["co","sb","bb"],lv:LVL},ph=c.ph=="both"?(Math.random()<.5?"eg":"pos"):c.ph,sp=c.spots[Math.floor(Math.random()*c.spots.length)],b=pool(ph,sp,c.lv),h=b[Math.floor(Math.random()*b.length)];return[ph,sp,h,suitsFor(h)]}
 function paintDrills(){
-  document.querySelectorAll(".lvl button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l==LVL)));
+  document.querySelectorAll("#dLv button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l==LVL)));
+  document.querySelectorAll("#dPh button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p==PH)));
   $("dLvlTxt").textContent=LEVELS[LVL].txt;
-  $("dList").innerHTML=SECTIONS.map(sec=>`<section class="dsec"><h3>${esc(sec.nome)}</h3>${sec.drills.map(d=>`<button type="button" class="card dcard${d.main?" main":""}" data-d="${d.id}"><span class="t"><b>${esc(d.nome)}</b><span>${esc(d.desc)}</span></span><span class="go">Treinar</span></button>`).join("")}</section>`).join("");
+  $("dList").innerHTML=STUDY.drills.map(d=>`<button type="button" class="card dcard${d.main?" main":""}" data-d="${d.id}"><span class="t"><b>${esc(d.nome)}</b><span>${esc(d.desc)}</span></span><span class="go">Treinar</span></button>`).join("");
 }
 function showDrills(){if(!ACC||ACC.status!="aprovado")return;paintDrills();show("drills")}
-function startDrill(id){const d=drillById(id);if(!d)return;S={mode:"free",cfg:{ph:d.ph,spots:d.spots,lv:LVL,nome:d.sec+(d.spots.length>1?"":" · "+d.nome.split(":")[0])},i:0,pts:0,log:[],t0:Date.now(),answered:null,cur:null};S.cur=freeHand();show("play");render();snap()}
+function startDrill(id){const d=STUDY.drills.find(x=>x.id==id);if(!d)return;S={mode:"free",cfg:{ph:PH,spots:d.spots,lv:LVL,nome:PHASES[PH]+(d.spots.length>1?"":" · "+d.spots[0].toUpperCase())},i:0,pts:0,log:[],t0:Date.now(),answered:null,cur:null};S.cur=freeHand();show("play");render();snap()}
 
 function show(id){for(const s of["home","intro","play","result","ranking","admin","drills"])$(s).classList.toggle("hide",s!=id);$("bOut").classList.toggle("hide",id=="play");window.scrollTo(0,0)}
 function save(){}
@@ -517,9 +524,9 @@ function paintUser(){
     $("gaWho").textContent="Você entrou como "+(ME.apelido||"")+", pelo "+(ME.provedor=="discord"?"Discord":"Google")+"."}
   if(on&&!ok){const no=ACC&&ACC.status=="recusado";
     $("gaT").innerHTML=no?"Acesso <em>recusado</em>":"Aguardando <em>aprovação</em>";
-    $("gaP").textContent=!ACC?"Não deu para enviar o seu pedido de acesso. Tente de novo.":no?"O admin do clube não liberou este login. Se achar que é engano, fale com ele.":"Seu pedido chegou para o admin do Clube da Luta. Assim que ele aprovar, o torneio, o ranking e o treino livre aparecem aqui."}
-  if(MYRES){$("hTourP").innerHTML="Você já jogou: <b>"+MYRES.pontos+" pontos</b>. É uma tentativa por jogador.";$("bTour").textContent="Ver meu resultado";$("bTour").className="btn ghost"}
-  else{$("hTourP").textContent="30 mãos, sempre as mesmas para todos. Vale ranking, uma tentativa.";$("bTour").textContent="Jogar o torneio";$("bTour").className="btn"}
+    $("gaP").textContent=!ACC?"Não deu para enviar o seu pedido de acesso. Tente de novo.":no?"O admin do clube não liberou este login. Se achar que é engano, fale com ele.":"Seu pedido chegou para o admin do Clube da Luta. Assim que ele aprovar, os estudos e o ranking aparecem aqui."}
+  if(MYRES){$("hTourP").textContent="Você fez "+MYRES.pontos+" pontos. É uma tentativa por jogador.";$("bTourGo").textContent="Ver resultado";$("hChalP").textContent="Você fez "+MYRES.pontos+" de 300 pontos."}
+  else{$("hTourP").textContent="As mesmas 30 mãos para todos, no early game e no pós-ITM. Vale ranking, uma tentativa.";$("bTourGo").textContent="Jogar";$("hChalP").textContent="30 mãos que valem ranking."}
 }
 async function loadAccess(){
   const a=await SB.rpc("tw_entrar",{p_clube:CLUBE});
@@ -612,12 +619,14 @@ $("bDiscord").onclick=()=>login("discord");
 $("bOut").onclick=logout;
 $("bFree3").onclick=showDrills;
 $("bDrBack").onclick=()=>show("home");
-document.querySelector(".lvl").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(!b)return;LVL=b.dataset.l;try{localStorage.setItem("cdl.lvl",LVL)}catch(x){}paintDrills()});
+$("dLv").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(!b)return;LVL=b.dataset.l;try{localStorage.setItem("cdl.lvl",LVL)}catch(x){}paintDrills()});
+$("dPh").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;PH=b.dataset.p;try{localStorage.setItem("cdl.ph",PH)}catch(x){}paintDrills()});
 $("dList").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(b)startDrill(b.dataset.d)});
 $("bBack").onclick=()=>show("home");
 $("bHome").onclick=()=>show("home");
 $("bRank").onclick=()=>{if(ACC&&ACC.status=="aprovado")showMine()};
-$("bTour").onclick=()=>{if(!ACC||ACC.status!="aprovado")return;if(MYRES){showMine();return}show("intro")};
+function tourClick(){if(!ACC||ACC.status!="aprovado")return;if(MYRES){showMine();return}show("intro")}
+$("bTour").onclick=tourClick;$("bChal").onclick=tourClick;$("bStudy").onclick=()=>showDrills();
 if(SB){
   SB.auth.onAuthStateChange((ev,session)=>{
     if(session&&!ME)setTimeout(afterLogin,0);
@@ -627,7 +636,7 @@ if(SB){
 }else{BOOT=true;paintUser();lmsg("Login desligado: falta a chave do Supabase em config.js.",true)}
 // ---------------------------------------------------------------
 
-function start(mode){if(mode=="free"){startDrill("eg-all");return}S={mode,i:0,pts:0,log:[],t0:Date.now(),answered:null,cur:null};show("play");render()}
+function start(mode){if(mode=="free"){startDrill("all");return}S={mode,i:0,pts:0,log:[],t0:Date.now(),answered:null,cur:null};show("play");render()}
 function curHand(){return S.mode=="free"?S.cur:PLAN[S.i]}
 
 function render(){
@@ -648,7 +657,7 @@ function render(){
   $("gActs").innerHTML=`<button class="btn fold" data-a="0">${cfg.acts[0]}</button><button class="btn ${cls}" data-a="1">${cfg.acts[1]}</button>`;
   $("gActs").querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.a));
   $("gActs").closest(".side").classList.remove("fb-ok","fb-meh","fb-bad");
-  $("bQuit").textContent=S.mode=="free"?"Sair do treino":"Sair do torneio";
+  $("bQuit").textContent=S.mode=="free"?"Sair do drill":"Sair do desafio";
   drawTable(ph,sp,hand,su);
   if(S.answered!==null) feedback(S.answered,true); else $("gFb").classList.remove("on");
 }
@@ -733,7 +742,7 @@ function boot(d){
   if(d&&d.S){S=d.S; if(S.mode=="tourn"&&S.i>=PLAN.length) result(); else {show("play");render()}}
 }
 $("bStart").onclick=()=>{if(!ME||!ACC||ACC.status!="aprovado"){lmsg("Entre com Google ou Discord e espere a aprovação do admin.",true);$("loginBox").scrollIntoView({behavior:"smooth",block:"center"});return}if(MYRES){showMine();return}start("tourn");snap()};
-$("bFree").onclick=$("bFree2").onclick=showDrills;
+$("bFree2").onclick=showDrills;
 $("bAgain").onclick=()=>{if(MYRES){showMine();return}start("tourn");snap()};
 $("bNext").onclick=next;
 $("bQuit").onclick=()=>{const f=S&&S.mode=="free";S=null;if(f)showDrills();else show("home");snap()};
