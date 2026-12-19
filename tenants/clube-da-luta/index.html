@@ -205,6 +205,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .ubadge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#0d1a2e;color:#8cc4f5;border:1px solid #21456b}
 @media(max-width:480px){.oauth{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.hero,.game,.res{grid-template-columns:minmax(0,1fr)}.felt{margin:24px 14px 40px}}
+/* celular: "Próxima mão" fica preso embaixo da tela, no alcance do polegar, depois de responder */
+@media(max-width:820px){
+  #gFb.on #bNext{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;margin:0;z-index:30;min-height:56px;box-shadow:0 0 0 1px #0A0A0A,0 10px 28px rgba(0,0,0,.8)}
+  #play{padding-bottom:88px}
+}
 @media(max-width:480px){.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.facts b{font-size:24px}.seat .s,.seat .p{font-size:12px}.round{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -611,7 +616,7 @@ function answer(a){
   $("gScore").textContent=S.mode=="free"?(S.log.filter(x=>x.k!="bad").length+"/"+S.log.length):S.pts;
   feedback(a,false); snap();
 }
-function feedback(a){
+function feedback(a,restore){
   const [ph,sp,hand]=curHand(),g=grade(ph,sp,hand,a),cfg=SPOT[sp];
   const side=$("gActs").closest(".side");side.classList.remove("fb-ok","fb-meh","fb-bad");side.classList.add("fb-"+g.k);
   $("gActs").querySelectorAll("button").forEach(b=>{
@@ -638,6 +643,7 @@ function feedback(a){
   $("gFb").classList.add("on");
   $("bNext").textContent=S.mode=="free"?"Próxima mão":(S.i==PLAN.length-1?"Ver resultado":"Próxima mão");
   $("bNext").focus({preventScroll:true});
+  if(!restore&&matchMedia("(max-width:820px)").matches){const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;$("gActs").scrollIntoView({behavior:rm?"auto":"smooth",block:"center"})}
 }
 const GT={best:"Melhor jogada: a ação que a aula mais usa nesta mão",correct:"Correta: a aula também usa esta ação, mas não é a que ela mais usa"};
 function gicon(gr,sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${gr=="best"?'<path d="M1.5 13.5l4.5 4.5L16.5 7.5"/><path d="M9.5 16.5l1.5 1.5L22.5 6.5"/>':'<path d="M4.5 12.5l5 5L19.5 7.5"/>'}</svg>`}
