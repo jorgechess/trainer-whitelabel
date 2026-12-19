@@ -6,6 +6,7 @@
 <title>Torneio Early Game · Clube da Luta</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <meta name="claude:search" content="Protótipo jogável de um torneio de treino de poker PKO com a identidade do Clube da Luta: fundo preto, vermelho e letras condensadas. O jogador decide 30 mãos de pré-flop contra um all-in de 2bb, no early game e no pós-ITM, vê a resposta da aula depois de cada mão com a grade de range e recebe a pontuação no fim. Também tem um modo de treino livre com mãos sorteadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -162,6 +163,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .hp{margin:0;font-size:16px;color:#d7d7d7}
 .hsm{margin:0;font-size:13px;color:#a9a7a8}
 .loginx .oauth{grid-template-columns:minmax(0,1fr)}
+.gbtn{min-height:44px;display:flex;justify-content:center}
 .gate{max-width:560px;margin:24px auto;padding:22px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .gate .ic{width:48px;height:48px;border-radius:50%;background:#2a1212;color:#ff8a80;display:grid;place-items:center}
 .gate h3{font-size:32px;text-transform:uppercase}.gate h3 em{font-style:normal;color:var(--red)}
@@ -204,6 +206,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     <p class="hp">Torneio da semana com ranking do clube, e treino livre com mãos sorteadas.</p>
     <div class="loginx" id="loginBox">
       <div class="oauth">
+          <div id="gBtn" class="gbtn hide"></div>
           <button id="bGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
           <button id="bDiscord" class="dc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Entrar com Discord</button>
         </div>
@@ -409,7 +412,7 @@ async function login(provider){
   const {error}=await SB.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
   if(error){$("bGoogle").disabled=$("bDiscord").disabled=false;lmsg("Não deu para entrar: "+error.message,true)}
 }
-async function logout(){if(SB)await SB.auth.signOut();ME=null;MYRES=null;ACC=null;paintUser();show("home")}
+async function logout(){try{window.google?.accounts?.id?.disableAutoSelect()}catch(e){}if(SB)await SB.auth.signOut();ME=null;MYRES=null;ACC=null;paintUser();show("home")}
 function paintUser(){
   const on=!!ME;
   $("user").classList.toggle("hide",!on);$("loginBox").classList.toggle("hide",on);
@@ -496,6 +499,25 @@ function showMine(){show("ranking");$("kMine").classList.toggle("hide",!MYRES);$
   if(MYRES){$("kScore").innerHTML=MYRES.pontos+"<small>/300</small>";$("kTime").textContent="Tempo: "+fmtT(MYRES.tempo_ms)+"."}
   rankInto($("kRank"))}
 $("bGoogle").onclick=()=>login("google");
+// Botão oficial do Google (Google Identity Services): a janela do Google mostra o site do clube, não o endereço do Supabase
+let GNONCE=null;
+async function sha256hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function initGoogle(){
+  const gid=window.google&&google.accounts&&google.accounts.id;
+  if(!SB||!CFG.googleClientId||!gid)return;
+  GNONCE=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
+  gid.initialize({client_id:CFG.googleClientId,nonce:await sha256hex(GNONCE),callback:onGoogle,ux_mode:"popup",context:"signin",use_fedcm_for_button:true,itp_support:true});
+  const w=Math.max(200,Math.min(400,$("loginBox").clientWidth||360));
+  $("gBtn").innerHTML="";
+  gid.renderButton($("gBtn"),{theme:"filled_black",size:"large",shape:"rectangular",text:"signin_with",width:w,locale:"pt-BR",logo_alignment:"center"});
+  $("gBtn").classList.remove("hide");$("bGoogle").classList.add("hide");
+}
+async function onGoogle(resp){
+  lmsg("Entrando...");
+  const {error}=await SB.auth.signInWithIdToken({provider:"google",token:resp.credential,nonce:GNONCE});
+  if(error){lmsg("Não deu para entrar com o Google: "+error.message,true);initGoogle()}else lmsg("")
+}
+(function waitGoogle(n){if(window.google&&google.accounts&&google.accounts.id)initGoogle();else if(n<80)setTimeout(()=>waitGoogle(n+1),100)})(0);
 $("bDiscord").onclick=()=>login("discord");
 $("bOut").onclick=logout;
 $("bFree3").onclick=()=>{start("free");snap()};
