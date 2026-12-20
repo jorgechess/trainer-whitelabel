@@ -74,6 +74,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .seat.fold .box{opacity:.38}
 .seat.hero .box{border-color:var(--red);box-shadow:0 0 0 2px #e5393555,0 0 24px #e5393544}
 .seat.allin .box{border-color:#ff8a80}
+/* verso das cartas nos vilões que seguem na mão */
+.seat .vc{position:absolute;top:-24px;right:-6px;display:flex;z-index:3;pointer-events:none}
+.seat .vc i{width:16px;height:23px;border-radius:3px;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.7);background:repeating-linear-gradient(45deg,#c62828 0 3px,#7f1010 3px 6px)}
+.seat .vc i:first-child{transform:rotate(-8deg)}
+.seat .vc i+i{margin-left:-9px;transform:rotate(8deg)}
 .chip{position:absolute;font-size:12px;font-weight:700;background:#000c;border:1px solid #444;border-radius:999px;padding:1px 8px;white-space:nowrap;transform:translate(-50%,-50%);z-index:1}
 .chip.ai{border-color:var(--red);color:#ff8a80}
 .cards{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
@@ -662,8 +667,8 @@ function drawTable(ph,sp,hand,su){
     if(sp=="co"){ if(k==4) state="hero"; if(k==6)chip="0,5"; if(k==7)chip="1"; }
     if(sp=="sb"){ if(k==4){state="allin";chip="all-in 2,4"} if(k==6)state="hero"; if(k==7)chip="1"; }
     if(sp=="bb"){ if(k==4){state="allin";chip="all-in 2,4"} if(k==6){state="allin";chip="all-in 12,4"} if(k==7)state="hero"; }
-    const shown=(state=="allin")?0:stack;
-    h+=`<div class="seat ${state}" style="left:${x}%;top:${y}%"><span class="bty">${BTY[k]}</span><div class="box"><div class="p">${p}${state=="hero"?" · você":""}</div><div class="s">${state=="allin"?"all-in":String(shown).replace(".",",")+"bb"}</div></div></div>`;
+    const shown=(state=="allin")?0:stack,vil=state!="fold"&&state!="hero";
+    h+=`<div class="seat ${state}" style="left:${x}%;top:${y}%">${vil?'<span class="vc" title="Ainda na mão"><i></i><i></i></span>':''}<span class="bty">${BTY[k]}</span><div class="box"><div class="p">${p}${state=="hero"?" · você":""}</div><div class="s">${state=="allin"?"all-in":String(shown).replace(".",",")+"bb"}</div></div></div>`;
     if(chip) h+=`<span class="chip ${chip.startsWith("all")?"ai":""}" style="left:${cx}%;top:${cy}%">${chip}</span>`;
   });
   const r1=hand[0],r2=hand[1],s1=su[0],s2=su[1];
