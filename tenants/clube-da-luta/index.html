@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0A0A0A;--sf:#1A1A1A;--sf2:#232323;--ln:#2e2e2e;--ink:#fff;--mut:#949293;--red:#E53935;--red2:#b71c1c;--grn:#43a047;--amb:#f2b233;--blu:#569AD9}
+:root{color-scheme:dark;--bg:#0A0A0A;--sf:#1A1A1A;--sf2:#232323;--ln:#2e2e2e;--ink:#fff;--mut:#949293;--red:#E53935;--redbtn:#D32F2F;--red2:#b71c1c;--grn:#43a047;--amb:#f2b233;--blu:#569AD9}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
@@ -22,8 +22,10 @@ button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:16px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
-.logo{display:inline-block}
-.logo b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.01em;display:block;line-height:1}
+.logo{display:inline-block;flex:none}
+.logo b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.01em;display:block;line-height:1;white-space:nowrap}
+/* celular: o logo fica numa linha só; some o selo da fase e o nome longo é cortado */
+@media(max-width:560px){header .pill{display:none}.user .nm{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.user .nm small{display:none}}
 .logo i{display:flex;align-items:center;gap:6px;font-style:normal;margin-top:3px}
 .logo i::before{content:"";height:4px;flex:1;background:var(--red);border-radius:2px}
 .logo i span{font-size:11px;color:#fff;letter-spacing:1px}
@@ -31,8 +33,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .pill{border:1px solid #2b4a78;background:#0d1a2e;color:var(--blu);font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;display:inline-flex;gap:7px;align-items:center}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blu)}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:14px}
-.btn{border:0;border-radius:10px;padding:13px 22px;min-height:48px;font-weight:700;font-size:16px;color:#fff;background:var(--red);transition:transform .1s}
-.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.98)}
+.btn{border:0;border-radius:10px;padding:13px 22px;min-height:48px;font-weight:700;font-size:16px;color:#fff;background:var(--redbtn);transition:transform .1s}
+.btn:hover{filter:brightness(1.1)}.btn:not(.ghost):not(.dark):hover{filter:brightness(.9)}.btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent;border:1px solid #444;color:#ddd}
 .btn.dark{background:#2a2a2a}
 .mut{color:var(--mut)}
@@ -82,9 +84,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .side .ctx{font-size:16px;color:#e7e7e7}
 .side .ctx b{color:#fff}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.acts .btn.fold{background:#2a2a2a}
-.acts .btn.go{background:var(--red)}
-.acts .btn.call{background:var(--grn)}
+/* as duas respostas com o mesmo visual: a cor não pode entregar a decisão */
+.acts .btn.fold,.acts .btn.go,.acts .btn.call{background:#262626;border:1px solid #4a4a4a;color:#fff}
+.acts .btn.fold:hover,.acts .btn.go:hover,.acts .btn.call:hover{border-color:#8a8a8a;filter:none}
 /* marcação de certo/errado (igual ao Baga Trainer) */
 .acts .btn{position:relative}
 .acts .btn.dim{opacity:.4}
@@ -149,7 +151,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .user img,.user .av{width:34px;height:34px;border-radius:50%;border:2px solid var(--red);object-fit:cover;background:#2a2a2a;display:grid;place-items:center;font-weight:700}
 .user .nm{font-weight:700;font-size:14px;line-height:1.1}
 .user .nm small{display:block;color:var(--mut);font-weight:400;font-size:12px}
-.user button{background:none;border:1px solid #444;color:#ddd;border-radius:8px;padding:6px 10px;font-size:13px}
+.user button{background:none;border:1px solid #444;color:#ddd;border-radius:8px;padding:8px 14px;min-height:44px;min-width:44px;font-size:14px}
 .hdr-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .rank{display:grid;gap:6px;margin-top:8px}
 .rank div{display:grid;grid-template-columns:2.2em 30px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--sf2);border-radius:10px;padding:8px 12px;font-size:14px}
@@ -178,7 +180,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .hh em{font-style:normal;color:var(--red)}
 .hp{margin:0;font-size:16px;color:#d7d7d7}
 .hsm{margin:0;font-size:13px;color:#a9a7a8}
-.hload{min-height:50vh;align-items:center;justify-content:center}
+.hload{min-height:50vh;align-items:center;justify-content:center;gap:14px}
 .dots{display:flex;gap:8px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--red);opacity:.3;animation:dot 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{50%{opacity:1}}
@@ -191,7 +193,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .gate p{margin:0;color:#d7d7d7;font-size:15px}
 .hadm{display:flex;align-items:center;gap:12px;padding:14px 16px;border-color:#21456b;background:#0d1622;color:#fff;text-decoration:none}
 .hadm .t{flex:1;display:flex;flex-direction:column;gap:2px}.hadm .t b{font-size:15px}.hadm .t span{font-size:13px;color:#a9c4e0}
-.pend{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
+.pend{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--redbtn);color:#fff;white-space:nowrap}
 .htour{padding:18px;display:flex;flex-direction:column;gap:12px;border-color:#4a1a1a;background:linear-gradient(180deg,#211010,#161616)}
 .htour .row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .htour h2{font-size:30px;text-transform:uppercase}.htour h2 em{font-style:normal;color:var(--red)}
@@ -209,7 +211,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .dtop h2{font-size:clamp(30px,7vw,42px);text-transform:uppercase}.dtop h2 em{font-style:normal;color:var(--red)}
 .lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:5px}
 .lvl button{min-height:44px;border:0;border-radius:8px;background:transparent;color:#cfcfcf;font-weight:700;font-size:15px}
-.lvl button[aria-pressed="true"]{background:var(--red);color:#fff}
+.lvl button[aria-pressed="true"]{background:var(--redbtn);color:#fff}
 .dsec{display:flex;flex-direction:column;gap:10px}
 .dsec h3{font-size:22px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
 .dsec h3::after{content:"";flex:1;height:2px;background:#2e2e2e}
@@ -241,7 +243,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 </header>
 
 <section id="home">
-  <div class="home hload" id="hLoad" role="status" aria-label="Carregando"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="home hload" id="hLoad" role="status" aria-label="Carregando"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="hsm" id="hLoadT"></span></div>
   <div class="home hide" id="hOut">
     <span class="kick">TRAINER DO CLUBE</span>
     <h1 class="hh">Treine as mãos <em>das aulas</em></h1>
@@ -322,7 +324,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
       </div>
     </div>
   </div>
-  <div class="cta" style="margin-top:6px"><button class="btn ghost" id="bQuit">Sair</button></div>
+  <div class="cta" style="margin-top:6px"><button class="btn ghost" id="bQuit">Encerrar sessão</button></div>
 </section>
 
 <section id="admin" class="hide">
@@ -396,7 +398,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     </ul>
   </div>
 </section>
-<p class="foot">Protótipo do Clube da Luta. Ranges e números tirados da aula "Enfrentando JAM 2bb - EG e PÓS-ITM" (HRC). O acesso é liberado pelo admin do clube. O aproveitamento aparece quando você encerra a sessão.</p>
+<p class="foot">Clube da Luta · Trainer. Ranges e números da aula "Enfrentando JAM 2bb - EG e PÓS-ITM" (HRC).</p>
 </div>
 
 <script>
@@ -486,6 +488,7 @@ const SB=(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey&&!/COLE_AQUI/.test(C
   ?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}}):null;
 let ME=null,MYRES=null,ACC=null,BOOT=false;
 const CLUBE=CFG.clube||"clube-da-luta";
+if(/[?&]code=|access_token=/.test(location.search+location.hash)){$("hLoadT").textContent="Entrando…";$("hLoad").setAttribute("aria-label","Entrando")}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const avatar=(url,name)=>url&&/^https:\/\//.test(url)?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((name||"?")[0].toUpperCase())}</span>`;
 const fmtT=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+"min "+(s%60)+"s"};
@@ -496,9 +499,10 @@ async function login(provider){
   const {error}=await SB.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
   if(error){$("bGoogle").disabled=$("bDiscord").disabled=false;lmsg("Não deu para entrar: "+error.message,true)}
 }
-async function logout(){try{window.google?.accounts?.id?.disableAutoSelect()}catch(e){}if(SB)await SB.auth.signOut();ME=null;MYRES=null;ACC=null;paintUser();show("home")}
+async function logout(){lmsg("");try{window.google?.accounts?.id?.disableAutoSelect()}catch(e){}if(SB)await SB.auth.signOut();ME=null;MYRES=null;ACC=null;paintUser();show("home")}
 function paintUser(){
   const on=!!ME;
+  if(on)lmsg("");
   $("user").classList.toggle("hide",!on);$("loginBox").classList.toggle("hide",on);
   if(on){$("uAv").innerHTML=avatar(ME.avatar_url,ME.apelido);$("uNm").innerHTML=esc(ME.apelido)+"<small>"+(ME.provedor=="discord"?"Discord":"Google")+"</small>"}
   const ok=on&&ACC&&ACC.status=="aprovado";
@@ -596,9 +600,9 @@ async function initGoogle(){
   $("gBtn").classList.remove("hide");$("bGoogle").classList.add("hide");
 }
 async function onGoogle(resp){
-  lmsg("Entrando...");
+  lmsg("Entrando…");
   const {error}=await SB.auth.signInWithIdToken({provider:"google",token:resp.credential,nonce:GNONCE});
-  if(error){lmsg("Não deu para entrar com o Google: "+error.message,true);initGoogle()}else lmsg("")
+  if(error){lmsg("Não deu para entrar com o Google: "+error.message,true);initGoogle()}
 }
 // Só monta o botão do Google quando já se sabe que ninguém está logado (evita piscar no refresh)
 function waitGoogle(n){if(ME)return;if(window.google&&google.accounts&&google.accounts.id)initGoogle();else if(n<80)setTimeout(()=>waitGoogle(n+1),100)}
